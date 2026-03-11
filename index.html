@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Web2APK</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { width:100%; max-width:100%; overflow-x:hidden; }
+body {
+  font-family:'DM Mono',monospace;
+  background:#080b10;
+  color:#e8edf5;
+  min-height:100vh;
+  min-height:100dvh;
+}
+
+:root {
+  --bg:#080b10; --bg2:#0e1219; --card:#111620; --border:#1e2738;
+  --accent:#00e5ff; --green:#00ff88; --gold:#f59e0b;
+  --purple:#a78bfa; --red:#ff6b6b;
+  --text:#e8edf5; --muted:#6b7a99; --muted2:#3a4560;
+  --glow:rgba(0,229,255,0.15);
+  --max:480px;
+}
+
+/* ===== LAYOUT WRAPPER ===== */
+.app {
+  width:100%;
+  max-width:var(--max);
+  margin:0 auto;
+  min-height:100vh;
+  min-height:100dvh;
+  position:relative;
+  background:var(--bg);
+}
+
+/* ===== PAGES ===== */
+.page { display:none; width:100%; animation:fadeUp .25s ease; }
+.page.active { display:block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* ===== BOTTOM NAV ===== */
+.bnav {
+  display:none;
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:var(--max);
+  background:rgba(8,11,16,0.96);
+  backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  padding:8px 0 calc(8px + env(safe-area-inset-bottom));
+  z-index:100;
+  justify-content:space-around;
+}
+.bnav.show { display:flex; }
+.ni {
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  cursor:pointer; padding:5px 12px; border-radius:10px;
+  color:var(--muted); font-size:9px; letter-spacing:.04em;
+  transition:color .2s;
+}
+.ni svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; }
+.ni.on { color:var(--accent); }
+.ni.on svg { filter:drop-shadow(0 0 5px var(--accent)); }
+
+/* ===== PAGE CONTENT ===== */
+.pc { padding-bottom:80px; }
+
+/* ===== TOP BAR ===== */
+.tbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 20px 14px;
+  position:sticky; top:0;
+  background:rgba(8,11,16,0.92); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border); z-index:50;
+}
+.logo { font-family:'Syne',sans-serif; font-weight:800; font-size:17px; color:var(--accent); letter-spacing:-.02em; }
+.logo span { color:var(--text); }
+.badge {
+  font-size:10px; padding:3px 10px; border-radius:20px;
+  letter-spacing:.07em; text-transform:uppercase; font-weight:500;
+  font-family:'DM Mono',monospace;
+}
+.b-free  { background:rgba(107,122,153,.15); color:var(--muted);   border:1px solid var(--muted2); }
+.b-prem  { background:rgba(167,139,250,.15); color:var(--purple);  border:1px solid rgba(167,139,250,.3); }
+.b-owner { background:rgba(245,158,11,.12);  color:var(--gold);    border:1px solid rgba(245,158,11,.3); }
+
+/* ===== FORM ELEMENTS ===== */
+.fw { margin-bottom:14px; }
+.fl { display:block; font-size:11px; color:var(--muted); margin-bottom:7px; letter-spacing:.08em; text-transform:uppercase; }
+.fi {
+  width:100%; padding:13px 16px;
+  background:var(--card); border:1px solid var(--border); border-radius:12px;
+  color:var(--text); font-family:'DM Mono',monospace; font-size:13px;
+  outline:none; transition:border-color .2s;
+}
+.fi:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--glow); }
+.fi::placeholder { color:var(--muted); }
+.fi[readonly] { color:var(--muted); cursor:default; }
+.pw-wrap { position:relative; }
+.pw-wrap .fi { padding-right:46px; }
+.pw-eye {
+  position:absolute; right:13px; top:50%; transform:translateY(-50%);
+  background:none; border:none; cursor:pointer; color:var(--muted);
+  display:flex; align-items:center;
+}
+.pw-eye svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  width:100%; padding:13px; border-radius:13px; border:none;
+  font-family:'Syne',sans-serif; font-weight:700; font-size:13px;
+  letter-spacing:.03em; cursor:pointer; transition:all .2s;
+  display:flex; align-items:center; justify-content:center; gap:7px;
+}
+.btn:active { transform:scale(.98); }
+.btn-p  { background:linear-gradient(135deg,var(--accent),#00b8d4); color:#000; box-shadow:0 0 18px rgba(0,229,255,.2); }
+.btn-s  { background:var(--card); color:var(--text); border:1px solid var(--border); }
+.btn-g  { background:linear-gradient(135deg,#f59e0b,#d97706); color:#000; }
+.btn-pu { background:linear-gradient(135deg,#7b5ea7,#a78bfa); color:#fff; }
+.btn-dl { background:rgba(0,255,136,.1); color:var(--green); border:1px solid rgba(0,255,136,.25); }
+.btn-sm { width:auto; padding:10px 16px; font-size:12px; }
+.btn-xs { width:auto; padding:6px 12px; font-size:11px; }
+
+/* ===== CARD ===== */
+.card { background:var(--card); border:1px solid var(--border); border-radius:15px; padding:18px; }
+.divider { height:1px; background:var(--border); margin:18px 0; }
+.sec-title { font-family:'Syne',sans-serif; font-weight:800; font-size:21px; letter-spacing:-.03em; margin-bottom:5px; }
+.sec-sub { font-size:12px; color:var(--muted); line-height:1.6; }
+
+/* ===== TOAST ===== */
+.toast {
+  position:fixed; top:18px; left:50%; transform:translateX(-50%) translateY(-70px);
+  background:var(--card); border:1px solid var(--border); border-radius:11px;
+  padding:11px 18px; font-size:12px; color:var(--text);
+  transition:transform .3s; z-index:9999;
+  white-space:nowrap; display:flex; align-items:center; gap:7px;
+  max-width:90vw; overflow:hidden; text-overflow:ellipsis;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* ===================== LOGIN PAGE ===================== */
+#page-login { background:var(--bg); min-height:100vh; min-height:100dvh; }
+.login-wrap {
+  min-height:100vh; min-height:100dvh;
+  display:flex; flex-direction:column; justify-content:center;
+  padding:40px 24px;
+  position:relative; overflow:hidden;
+}
+.login-wrap::before {
+  content:''; position:absolute; top:-80px; right:-60px;
+  width:240px; height:240px;
+  background:radial-gradient(circle,rgba(0,229,255,.08),transparent 70%);
+  border-radius:50%; pointer-events:none;
+}
+.login-wrap::after {
+  content:''; position:absolute; bottom:-60px; left:-40px;
+  width:180px; height:180px;
+  background:radial-gradient(circle,rgba(123,94,167,.08),transparent 70%);
+  border-radius:50%; pointer-events:none;
+}
+.login-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:30px; color:var(--accent); letter-spacing:-.03em; margin-bottom:4px; }
+.login-logo span { color:var(--text); }
+.login-tag { font-size:12px; color:var(--muted); margin-bottom:36px; line-height:1.5; }
+.login-hint {
+  background:rgba(0,229,255,.05); border:1px solid rgba(0,229,255,.15);
+  border-radius:11px; padding:11px 14px; font-size:11px; color:var(--muted);
+  margin-bottom:20px; line-height:1.6; display:none;
+}
+.login-hint.show { display:block; }
+.login-hint.prem { background:rgba(167,139,250,.06); border-color:rgba(167,139,250,.2); color:var(--purple); }
+.login-hint.owner { background:rgba(245,158,11,.06); border-color:rgba(245,158,11,.2); color:var(--gold); }
+.login-extra { text-align:center; font-size:12px; color:var(--muted); margin-top:14px; }
+.login-extra a { color:var(--accent); cursor:pointer; text-decoration:none; }
+.login-divider { display:flex; align-items:center; gap:10px; margin:16px 0; font-size:11px; color:var(--muted); }
+.login-divider::before, .login-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* register */
+#reg-form { display:none; }
+
+/* ===================== HOME PAGE ===================== */
+.hero {
+  padding:28px 20px 22px;
+  position:relative; overflow:hidden;
+}
+.hero::before {
+  content:''; position:absolute; top:-50px; right:-50px;
+  width:200px; height:200px;
+  background:radial-gradient(circle,rgba(0,229,255,.1),transparent 70%);
+  border-radius:50%; pointer-events:none;
+}
+.hero-tag {
+  font-size:10px; color:var(--accent); letter-spacing:.14em;
+  text-transform:uppercase; margin-bottom:10px;
+  display:flex; align-items:center; gap:6px;
+}
+.hero-tag::before { content:''; width:18px; height:1px; background:var(--accent); }
+.hero-title { font-family:'Syne',sans-serif; font-weight:800; font-size:30px; line-height:1.1; letter-spacing:-.04em; margin-bottom:10px; }
+.hero-title .hl { color:var(--accent); text-shadow:0 0 18px rgba(0,229,255,.35); }
+.hero-desc { font-size:12px; color:var(--muted); line-height:1.7; margin-bottom:22px; }
+
+.qconv { margin:0 20px 22px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; }
+.qconv-title { font-family:'Syne',sans-serif; font-weight:700; font-size:13px; margin-bottom:12px; display:flex; align-items:center; gap:7px; }
+.qconv-title svg { width:14px; height:14px; stroke:var(--accent); fill:none; stroke-width:2; }
+.url-row { display:flex; gap:8px; align-items:stretch; }
+.url-row .fi { flex:1; }
+.icon-btn {
+  width:44px; height:44px; border-radius:11px; border:none; flex-shrink:0;
+  background:linear-gradient(135deg,var(--accent),#00b8d4); color:#000;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all .2s;
+}
+.icon-btn:active { transform:scale(.94); }
+.icon-btn svg { width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:2.5; }
+
+.stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 20px 22px; }
+.stat-c { background:var(--card); border:1px solid var(--border); border-radius:13px; padding:13px 10px; text-align:center; }
+.stat-n { font-family:'Syne',sans-serif; font-weight:800; font-size:19px; color:var(--accent); display:block; }
+.stat-l { font-size:10px; color:var(--muted); margin-top:2px; }
+
+.feat-list { padding:0 20px 6px; }
+.feat-item { display:flex; align-items:flex-start; gap:12px; padding:13px 0; border-bottom:1px solid var(--border); }
+.feat-item:last-child { border-bottom:none; }
+.feat-icon { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.feat-icon svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; }
+.fi-c { background:rgba(0,229,255,.09); color:var(--accent); }
+.fi-p { background:rgba(167,139,250,.12); color:var(--purple); }
+.fi-g { background:rgba(0,255,136,.08); color:var(--green); }
+.fi-o { background:rgba(245,158,11,.09); color:var(--gold); }
+.feat-text h4 { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; margin-bottom:2px; }
+.feat-text p  { font-size:11px; color:var(--muted); line-height:1.6; }
+
+/* ===================== CONVERT PAGE ===================== */
+.conv-hero { padding:24px 20px 18px; background:linear-gradient(180deg,rgba(0,229,255,.04),transparent); border-bottom:1px solid var(--border); margin-bottom:18px; }
+.steps { display:flex; align-items:center; margin-top:18px; }
+.step { display:flex; flex-direction:column; align-items:center; gap:3px; flex:1; }
+.sdot { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; font-family:'Syne',sans-serif; border:2px solid var(--border); color:var(--muted); background:var(--card); transition:all .3s; position:relative; z-index:1; }
+.step.on .sdot  { border-color:var(--accent); color:var(--accent); box-shadow:0 0 10px var(--glow); }
+.step.done .sdot { background:var(--accent); border-color:var(--accent); color:#000; }
+.slabel { font-size:9px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; }
+.step.on .slabel { color:var(--accent); }
+.sline { flex:1; height:1px; background:var(--border); margin-top:-13px; z-index:0; }
+.sline.done { background:var(--accent); }
+
+.cform { padding:0 20px; }
+.cstep { display:none; }
+.cstep.on { display:block; animation:fadeUp .25s ease; }
+
+.pkg-opts { display:flex; flex-direction:column; gap:9px; margin-bottom:14px; }
+.pkg-opt { display:flex; align-items:center; gap:12px; padding:13px 15px; border-radius:13px; border:2px solid var(--border); background:var(--card); cursor:pointer; transition:all .2s; }
+.pkg-opt.sel { border-color:var(--accent); background:rgba(0,229,255,.04); }
+.pkg-radio { width:17px; height:17px; border-radius:50%; border:2px solid var(--muted2); flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all .2s; }
+.pkg-opt.sel .pkg-radio { border-color:var(--accent); }
+.pkg-radio::after { content:''; width:7px; height:7px; border-radius:50%; background:var(--accent); opacity:0; transition:.2s; }
+.pkg-opt.sel .pkg-radio::after { opacity:1; }
+.pkg-info h4 { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; }
+.pkg-info p  { font-size:11px; color:var(--muted); margin-top:2px; }
+.pkg-tag { margin-left:auto; font-size:10px; padding:3px 8px; border-radius:6px; flex-shrink:0; }
+.pt-free { background:rgba(107,122,153,.15); color:var(--muted); }
+.pt-prem { background:rgba(167,139,250,.15); color:var(--purple); }
+
+.lock-box { position:relative; margin-bottom:14px; }
+.lock-box.locked::after { content:'🔒 Fitur Premium'; position:absolute; inset:0; background:rgba(8,11,16,.87); backdrop-filter:blur(3px); border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--muted); pointer-events:none; }
+
+.sum-rows { display:flex; flex-direction:column; gap:9px; }
+.sum-row  { display:flex; justify-content:space-between; font-size:12px; }
+.sum-row span:first-child { color:var(--muted); }
+
+.prog-wrap { margin:18px 0; }
+.prog-head { display:flex; justify-content:space-between; margin-bottom:7px; font-size:11px; color:var(--muted); }
+.prog-bar  { height:3px; background:var(--border); border-radius:2px; overflow:hidden; }
+.prog-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--green)); border-radius:2px; width:0%; transition:width .5s ease; }
+.prog-steps { display:flex; flex-direction:column; gap:9px; margin-top:14px; }
+.pstep  { display:flex; align-items:center; gap:9px; font-size:12px; }
+.pdot   { width:7px; height:7px; border-radius:50%; flex-shrink:0; background:var(--border); transition:all .3s; }
+.pdot.done   { background:var(--green); }
+.pdot.active { background:var(--accent); box-shadow:0 0 7px var(--accent); animation:pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+.ptxt         { color:var(--muted); }
+.ptxt.done    { color:var(--text); }
+.ptxt.active  { color:var(--accent); }
+
+.res-card { background:var(--card); border:1px solid var(--green); border-radius:15px; padding:20px; text-align:center; margin-bottom:14px; }
+.res-icon  { font-size:38px; margin-bottom:10px; }
+.res-title { font-family:'Syne',sans-serif; font-weight:800; font-size:17px; color:var(--green); margin-bottom:5px; }
+.res-sub   { font-size:12px; color:var(--muted); margin-bottom:14px; }
+.apk-rows  { display:flex; flex-direction:column; gap:7px; padding:11px; background:rgba(0,0,0,.3); border-radius:9px; margin-bottom:14px; text-align:left; }
+.apk-row   { display:flex; justify-content:space-between; font-size:11px; }
+.apk-row span:first-child { color:var(--muted); }
+
+/* ===================== DASHBOARD ===================== */
+.ucard { border-radius:16px; padding:18px; margin:0 20px 18px; position:relative; overflow:hidden; }
+.ucard-free  { background:linear-gradient(135deg,var(--card),rgba(107,122,153,.06)); border:1px solid var(--border); }
+.ucard-prem  { background:linear-gradient(135deg,var(--card),rgba(167,139,250,.08)); border:1px solid rgba(167,139,250,.2); }
+.ucard-owner { background:linear-gradient(135deg,var(--card),rgba(245,158,11,.07));  border:1px solid rgba(245,158,11,.2); }
+.ucard::before { content:''; position:absolute; top:-30px; right:-30px; width:110px; height:110px; background:radial-gradient(circle,rgba(123,94,167,.12),transparent 70%); border-radius:50%; pointer-events:none; }
+.uavatar { width:46px; height:46px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:800; font-size:17px; color:#fff; margin-bottom:10px; }
+.uavatar-free  { background:linear-gradient(135deg,#4a6278,#6b7a99); }
+.uavatar-prem  { background:linear-gradient(135deg,#7b5ea7,#a78bfa); }
+.uavatar-owner { background:linear-gradient(135deg,#d97706,#f59e0b); }
+.uname { font-family:'Syne',sans-serif; font-weight:700; font-size:15px; margin-bottom:3px; }
+.uid   { font-size:11px; color:var(--muted); margin-bottom:9px; }
+
+.dstats { display:grid; grid-template-columns:repeat(2,1fr); gap:9px; margin:0 20px 18px; }
+.dstat  { background:var(--card); border:1px solid var(--border); border-radius:13px; padding:14px; }
+.dstat-n { font-family:'Syne',sans-serif; font-weight:800; font-size:22px; color:var(--accent); display:block; margin-bottom:3px; }
+.dstat-l { font-size:11px; color:var(--muted); }
+
+/* APK Downloads section */
+.apk-dl-section { padding:0 20px; margin-bottom:20px; }
+.apk-dl-title { font-family:'Syne',sans-serif; font-weight:700; font-size:13px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; }
+.apk-dl-item { display:flex; align-items:center; gap:11px; padding:12px; background:var(--card); border:1px solid var(--border); border-radius:13px; margin-bottom:8px; }
+.apk-dl-icon { width:38px; height:38px; border-radius:10px; background:rgba(0,255,136,.08); border:1px solid rgba(0,255,136,.15); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.apk-dl-icon svg { width:17px; height:17px; stroke:var(--green); fill:none; stroke-width:2; }
+.apk-dl-info { flex:1; min-width:0; }
+.apk-dl-name { font-family:'Syne',sans-serif; font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.apk-dl-meta { font-size:10px; color:var(--muted); margin-top:2px; }
+.apk-dl-empty { font-size:12px; color:var(--muted); text-align:center; padding:20px 0; }
+
+/* Owner panel */
+.own-section { padding:0 20px; margin-bottom:18px; }
+.own-title { font-family:'Syne',sans-serif; font-weight:700; font-size:12px; color:var(--gold); letter-spacing:.06em; text-transform:uppercase; margin-bottom:11px; display:flex; align-items:center; gap:7px; }
+.own-title svg { width:13px; height:13px; stroke:var(--gold); fill:none; stroke-width:2; }
+.own-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+.own-stat { background:var(--card); border:1px solid var(--border); border-radius:11px; padding:11px; text-align:center; }
+.own-stat-n { font-family:'Syne',sans-serif; font-weight:800; font-size:17px; color:var(--gold); }
+.own-stat-l { font-size:9px; color:var(--muted); margin-top:2px; letter-spacing:.04em; }
+.own-add-row { display:flex; gap:7px; margin-bottom:12px; }
+.own-add-row .fi { flex:1; font-size:12px; padding:11px 12px; }
+.own-add-row .btn { width:40px; height:42px; padding:0; border-radius:10px; font-size:16px; flex-shrink:0; }
+.ulist-item { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+.ulist-item:last-child { border-bottom:none; }
+.ula { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:700; font-size:12px; flex-shrink:0; }
+.uli { flex:1; min-width:0; }
+.uli-n { font-size:12px; font-family:'Syne',sans-serif; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.uli-m { font-size:10px; color:var(--muted); margin-top:1px; }
+.uacts { display:flex; gap:5px; flex-shrink:0; }
+.uact { padding:4px 9px; border-radius:6px; border:none; font-size:10px; cursor:pointer; font-family:'DM Mono',monospace; transition:.2s; }
+.uact-up  { background:rgba(167,139,250,.18); color:var(--purple); }
+.uact-dn  { background:rgba(107,122,153,.15); color:var(--muted); }
+.uact-del { background:rgba(255,107,107,.12); color:var(--red); }
+
+/* hist */
+.hist-section { padding:0 20px; }
+.hist-title { font-family:'Syne',sans-serif; font-weight:700; font-size:13px; margin-bottom:12px; }
+.hist-item { display:flex; align-items:center; gap:11px; padding:11px 0; border-bottom:1px solid var(--border); }
+.hist-item:last-child { border-bottom:none; }
+.hi-ico { width:36px; height:36px; border-radius:9px; background:rgba(0,229,255,.07); border:1px solid rgba(0,229,255,.13); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.hi-ico svg { width:15px; height:15px; stroke:var(--accent); fill:none; stroke-width:2; }
+.hi-inf { flex:1; min-width:0; }
+.hi-nm  { font-family:'Syne',sans-serif; font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hi-url { font-size:11px; color:var(--muted); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hi-st  { font-size:10px; padding:3px 8px; border-radius:6px; flex-shrink:0; }
+.hs-ok  { background:rgba(0,255,136,.1); color:var(--green); }
+.hs-pnd { background:rgba(0,229,255,.1); color:var(--accent); }
+
+/* pricing */
+.price-cards { padding:0 20px 8px; }
+.price-card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px 18px; margin-bottom:12px; position:relative; overflow:hidden; }
+.price-card.hot { border-color:var(--accent); background:linear-gradient(135deg,var(--card),rgba(0,229,255,.04)); }
+.hot-tag { position:absolute; top:14px; right:14px; background:var(--accent); color:#000; font-size:9px; font-weight:700; font-family:'Syne',sans-serif; padding:3px 9px; border-radius:18px; letter-spacing:.07em; }
+.pt-tier { font-size:10px; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin-bottom:9px; }
+.pt-amt  { font-family:'Syne',sans-serif; font-weight:800; font-size:34px; letter-spacing:-.04em; margin-bottom:3px; }
+.price-card.hot .pt-amt { color:var(--accent); }
+.pt-per  { font-size:12px; color:var(--muted); margin-bottom:16px; }
+.pt-feats { list-style:none; margin-bottom:18px; }
+.pt-feats li { display:flex; align-items:center; gap:9px; font-size:12px; padding:6px 0; border-bottom:1px solid var(--border); }
+.pt-feats li:last-child { border-bottom:none; }
+.pt-feats li svg { width:13px; height:13px; flex-shrink:0; }
+.pf-yes { color:var(--text); }
+.pf-yes svg { stroke:var(--green); }
+.pf-no  { color:var(--muted2); }
+.pf-no  svg { stroke:var(--muted2); }
+
+/* about */
+.about-logo { width:56px; height:56px; border-radius:14px; background:linear-gradient(135deg,var(--accent),#0088aa); display:flex; align-items:center; justify-content:center; margin-bottom:14px; }
+.about-logo svg { width:26px; height:26px; stroke:#000; fill:none; stroke-width:2; }
+.info-rows { padding:0 20px; }
+.info-row { display:flex; align-items:center; gap:11px; padding:12px 0; border-bottom:1px solid var(--border); }
+.info-row:last-child { border-bottom:none; }
+.info-ico { width:32px; height:32px; border-radius:9px; background:var(--card); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.info-ico svg { width:14px; height:14px; stroke:var(--accent); fill:none; stroke-width:2; }
+.info-txt h5 { font-family:'Syne',sans-serif; font-size:12px; font-weight:600; }
+.info-txt p  { font-size:11px; color:var(--muted); margin-top:1px; }
+.info-act { margin-left:auto; color:var(--accent); font-size:11px; text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="tmsg"></span></div>
+
+<!-- ===================== LOGIN ===================== -->
+<div class="page active" id="page-login">
+  <div class="login-wrap">
+    <div class="login-logo">Web2<span>APK</span></div>
+    <div class="login-tag">Convert website ke APK Android dengan mudah.<br>Masuk untuk mulai.</div>
+
+    <!-- Role hint -->
+    <div class="login-hint" id="login-hint"></div>
+
+    <!-- Login form -->
+    <div id="login-form">
+      <div class="fw">
+        <label class="fl">Username</label>
+        <input class="fi" type="text" id="l-user" placeholder="username kamu" autocomplete="username"/>
+      </div>
+      <div class="fw">
+        <label class="fl">Password</label>
+        <div class="pw-wrap">
+          <input class="fi" type="password" id="l-pass" placeholder="password kamu" autocomplete="current-password"/>
+          <button class="pw-eye" onclick="togglePw('l-pass')"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+      </div>
+      <button class="btn btn-p" id="login-btn" onclick="doLogin()">Masuk</button>
+      <div class="login-extra">Belum punya akun? <a onclick="showReg()">Daftar gratis</a></div>
+    </div>
+
+    <!-- Register form -->
+    <div id="reg-form">
+      <div class="fw">
+        <label class="fl">Nama</label>
+        <input class="fi" type="text" id="r-name" placeholder="Nama lengkap"/>
+      </div>
+      <div class="fw">
+        <label class="fl">Username</label>
+        <input class="fi" type="text" id="r-user" placeholder="username unik"/>
+      </div>
+      <div class="fw">
+        <label class="fl">Password</label>
+        <div class="pw-wrap">
+          <input class="fi" type="password" id="r-pass" placeholder="minimal 6 karakter"/>
+          <button class="pw-eye" onclick="togglePw('r-pass')"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+      </div>
+      <button class="btn btn-p" onclick="doRegister()">Daftar Sekarang</button>
+      <div class="login-extra">Sudah punya akun? <a onclick="showLogin()">Masuk</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== HOME ===================== -->
+<div class="page" id="page-home">
+  <div class="pc">
+    <div class="tbar">
+      <div class="logo">Web2<span>APK</span></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="badge b-free" id="hbadge">FREE</span>
+        <button onclick="logout()" style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;">Keluar</button>
+      </div>
+    </div>
+    <div class="hero">
+      <div class="hero-tag">Platform Konversi #1</div>
+      <h1 class="hero-title">Ubah Website<br>Jadi <span class="hl">Aplikasi</span><br>Android</h1>
+      <p class="hero-desc">Convert URL website kamu jadi APK Android dalam hitungan menit. Tanpa coding, tanpa ribet.</p>
+      <button class="btn btn-p" onclick="go('convert')">
+        <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.5" width="15" height="15"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Mulai Convert
+      </button>
+    </div>
+    <div class="qconv">
+      <div class="qconv-title"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Quick Convert</div>
+      <div class="url-row">
+        <input class="fi" type="url" id="qurl" placeholder="https://website-kamu.com"/>
+        <button class="icon-btn" onclick="quickConvert()"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-c"><span class="stat-n">12K+</span><div class="stat-l">APK Dibuat</div></div>
+      <div class="stat-c"><span class="stat-n">3K+</span><div class="stat-l">User Aktif</div></div>
+      <div class="stat-c"><span class="stat-n">99%</span><div class="stat-l">Berhasil</div></div>
+    </div>
+    <div style="padding:0 20px;margin-bottom:14px;"><div class="sec-title">Kenapa Web2APK?</div><div class="sec-sub">Tools terpercaya untuk convert website ke APK Android</div></div>
+    <div class="feat-list">
+      <div class="feat-item"><div class="feat-icon fi-c"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div class="feat-text"><h4>Cepat & Otomatis</h4><p>APK siap dalam 1-3 menit tanpa manual.</p></div></div>
+      <div class="feat-item"><div class="feat-icon fi-p"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><div class="feat-text"><h4>Custom Nama & Icon</h4><p>Tersedia di paket Premium.</p></div></div>
+      <div class="feat-item"><div class="feat-icon fi-g"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="feat-text"><h4>Aman & Terpercaya</h4><p>File APK dihapus otomatis setelah diunduh.</p></div></div>
+      <div class="feat-item"><div class="feat-icon fi-o"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div><div class="feat-text"><h4>Download Langsung</h4><p>APK bisa langsung diunduh dari dashboard.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CONVERT ===================== -->
+<div class="page" id="page-convert">
+  <div class="pc">
+    <div class="tbar"><div class="logo">Web2<span>APK</span></div><span class="badge b-free" id="cbadge">FREE</span></div>
+    <div class="conv-hero">
+      <div class="sec-title">Convert URL</div>
+      <div class="sec-sub">Ikuti langkah berikut untuk membuat APK</div>
+      <div class="steps">
+        <div class="step on" id="s1"><div class="sdot">1</div><div class="slabel">URL</div></div>
+        <div class="sline" id="sl1"></div>
+        <div class="step" id="s2"><div class="sdot">2</div><div class="slabel">Config</div></div>
+        <div class="sline" id="sl2"></div>
+        <div class="step" id="s3"><div class="sdot">3</div><div class="slabel">Build</div></div>
+        <div class="sline" id="sl3"></div>
+        <div class="step" id="s4"><div class="sdot">4</div><div class="slabel">Done</div></div>
+      </div>
+    </div>
+    <div class="cform">
+      <!-- S1 -->
+      <div class="cstep on" id="cs1">
+        <div class="fw" style="margin-top:4px;"><label class="fl">URL Website</label><input class="fi" type="url" id="curl" placeholder="https://example.com"/></div>
+        <div class="fw"><label class="fl">Catatan</label><input class="fi" type="text" value="Pastikan website bisa diakses publik" readonly/></div>
+        <button class="btn btn-p" onclick="ns(2)">Lanjut <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.5" width="13" height="13"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+      </div>
+      <!-- S2 -->
+      <div class="cstep" id="cs2">
+        <div style="margin-bottom:12px;"><div class="fl">Pilih Paket</div>
+          <div class="pkg-opts">
+            <label class="pkg-opt sel" onclick="spkg(this,'free')"><div class="pkg-radio"></div><div class="pkg-info"><h4>Free</h4><p>Nama & icon default</p></div><div class="pkg-tag pt-free">AKTIF</div></label>
+            <label class="pkg-opt" onclick="spkg(this,'premium')"><div class="pkg-radio"></div><div class="pkg-info"><h4>Premium</h4><p>Custom nama & icon</p></div><div class="pkg-tag pt-prem">UPGRADE</div></label>
+          </div>
+        </div>
+        <div class="lock-box locked" id="prem-fields">
+          <div class="fw"><label class="fl">Nama Aplikasi</label><input class="fi" type="text" id="aname" placeholder="Toko Online Saya" maxlength="30"/></div>
+          <div class="fw"><label class="fl">URL Icon (PNG min 512x512)</label><input class="fi" type="url" id="aicon" placeholder="https://example.com/icon.png"/></div>
+        </div>
+        <div style="display:flex;gap:8px;"><button class="btn btn-s" style="flex:.4;" onclick="ns(1)">Back</button><button class="btn btn-p" style="flex:1;" onclick="ns(3)">Lanjut</button></div>
+      </div>
+      <!-- S3 -->
+      <div class="cstep" id="cs3">
+        <div class="card" style="margin-bottom:14px;">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:12px;letter-spacing:.06em;text-transform:uppercase;">Ringkasan</div>
+          <div class="sum-rows">
+            <div class="sum-row"><span>URL</span><span id="surl" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;font-size:11px;">—</span></div>
+            <div class="sum-row"><span>Nama App</span><span id="sname">MyWebApp</span></div>
+            <div class="sum-row"><span>Paket</span><span id="spkg-label">FREE</span></div>
+            <div class="sum-row"><span>Metode</span><span>Bubblewrap TWA</span></div>
+          </div>
+        </div>
+        <div id="b-idle"><div style="display:flex;gap:8px;"><button class="btn btn-s" style="flex:.4;" onclick="ns(2)">Back</button><button class="btn btn-p" style="flex:1;" onclick="startBuild()"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.5" width="13" height="13"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Build APK</button></div></div>
+        <div id="b-prog" style="display:none;">
+          <div class="prog-wrap"><div class="prog-head"><span id="plabel">Memulai...</span><span id="ppct">0%</span></div><div class="prog-bar"><div class="prog-fill" id="pbar"></div></div></div>
+          <div class="prog-steps">
+            <div class="pstep"><div class="pdot active" id="pd1"></div><div class="ptxt active" id="pt1">Validasi URL...</div></div>
+            <div class="pstep"><div class="pdot" id="pd2"></div><div class="ptxt" id="pt2">Setup environment</div></div>
+            <div class="pstep"><div class="pdot" id="pd3"></div><div class="ptxt" id="pt3">Generate project</div></div>
+            <div class="pstep"><div class="pdot" id="pd4"></div><div class="ptxt" id="pt4">Compile APK</div></div>
+            <div class="pstep"><div class="pdot" id="pd5"></div><div class="ptxt" id="pt5">Finalisasi</div></div>
+          </div>
+        </div>
+      </div>
+      <!-- S4 -->
+      <div class="cstep" id="cs4">
+        <div class="res-card">
+          <div class="res-icon">🎉</div>
+          <div class="res-title">APK Berhasil Dibuat!</div>
+          <div class="res-sub">APK tersimpan di dashboard kamu</div>
+          <div class="apk-rows">
+            <div class="apk-row"><span>Nama File</span><span id="rfile">MyWebApp.apk</span></div>
+            <div class="apk-row"><span>Ukuran</span><span>~4.2 MB</span></div>
+            <div class="apk-row"><span>Min Android</span><span>5.0+</span></div>
+          </div>
+        </div>
+        <button class="btn btn-dl" style="margin-bottom:9px;" onclick="downloadAPK()">
+          <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.5" width="14" height="14"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Download APK Sekarang
+        </button>
+        <button class="btn btn-s" onclick="go('dashboard')">Lihat di Dashboard</button>
+        <button class="btn btn-s" style="margin-top:8px;" onclick="resetConv()">Convert Lagi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DASHBOARD ===================== -->
+<div class="page" id="page-dashboard">
+  <div class="pc">
+    <div class="tbar">
+      <div class="logo">Web2<span>APK</span></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="badge b-free" id="dbadge">FREE</span>
+        <button onclick="logout()" style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;">Keluar</button>
+      </div>
+    </div>
+    <div style="padding:22px 20px 18px;"><div class="sec-title">Dashboard</div><div class="sec-sub" id="dgreet">Selamat datang 👋</div></div>
+    <div id="ducard"></div>
+    <div class="dstats">
+      <div class="dstat"><span class="dstat-n" id="dtn">0</span><div class="dstat-l">Total Convert</div></div>
+      <div class="dstat"><span class="dstat-n" style="color:var(--green)" id="dsn">0</span><div class="dstat-l">Berhasil</div></div>
+      <div class="dstat"><span class="dstat-n" style="color:var(--red)" id="dfn">0</span><div class="dstat-l">Gagal</div></div>
+      <div class="dstat"><span class="dstat-n" style="color:var(--purple)" id="dqn">0</span><div class="dstat-l">Antrian</div></div>
+    </div>
+    <div style="padding:0 20px;margin-bottom:18px;" id="upg-wrap"><button class="btn btn-p" onclick="go('pricing')">✨ Upgrade ke Premium</button></div>
+
+    <!-- APK Downloads -->
+    <div class="apk-dl-section">
+      <div class="apk-dl-title">
+        <span>📦 APK Kamu</span>
+        <button class="btn btn-s btn-xs" onclick="go('convert')">+ Convert Baru</button>
+      </div>
+      <div id="apk-list"></div>
+    </div>
+
+    <!-- Owner Panel -->
+    <div id="own-panel" style="display:none;">
+      <div class="own-section">
+        <div class="own-title"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Owner Panel</div>
+        <div class="own-stats">
+          <div class="own-stat"><div class="own-stat-n" id="otu">0</div><div class="own-stat-l">Total User</div></div>
+          <div class="own-stat"><div class="own-stat-n" id="opu">0</div><div class="own-stat-l">Premium</div></div>
+          <div class="own-stat"><div class="own-stat-n" id="otc">0</div><div class="own-stat-l">Converts</div></div>
+        </div>
+        <div class="fl" style="margin-bottom:7px;">Tambah User Premium</div>
+        <div class="own-add-row">
+          <input class="fi" type="text" id="nu" placeholder="username"/>
+          <input class="fi" type="password" id="np" placeholder="password"/>
+          <button class="btn btn-p" onclick="addPremUser()">+</button>
+        </div>
+        <div class="fl" style="margin-bottom:7px;">Daftar User</div>
+        <div id="ulist"></div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="hist-section" id="hist-section">
+      <div class="hist-title">Riwayat Convert</div>
+      <div id="histlist"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PRICING ===================== -->
+<div class="page" id="page-pricing">
+  <div class="pc">
+    <div class="tbar"><div class="logo">Web2<span>APK</span></div><span class="badge b-free" id="pbadge">FREE</span></div>
+    <div style="padding:26px 20px 22px;text-align:center;">
+      <div class="hero-tag" style="justify-content:center;">Pilih Paket</div>
+      <div class="sec-title">Upgrade & Nikmati<br>Fitur Lengkap</div>
+      <div class="sec-sub" style="margin-top:6px;">Mulai gratis, upgrade kapanpun</div>
+    </div>
+    <div class="price-cards">
+      <div class="price-card">
+        <div class="pt-tier">Free</div><div class="pt-amt">Rp 0</div><div class="pt-per">Selamanya gratis</div>
+        <ul class="pt-feats">
+          <li class="pf-yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Convert URL ke APK</li>
+          <li class="pf-yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Max 5 convert/hari</li>
+          <li class="pf-yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Download APK langsung</li>
+          <li class="pf-no"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Nama app custom</li>
+          <li class="pf-no"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Icon app custom</li>
+        </ul>
+        <button class="btn btn-s" onclick="toast('Kamu sudah di paket Free!')">Paket Aktif</button>
+      </div>
+      <div class="price-card hot">
+        <div class="hot-tag">TERLARIS</div>
+        <div class="pt-tier" style="color:var(--accent);">Premium</div><div class="pt-amt">Rp 25K</div><div class="pt-per">per bulan</div>
+        <ul class="pt-feats">
+          <li class="pf-yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Unlimited convert/hari</li>
+          <li class="pf-yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Nama app custom</li>
+          <li class="pf-yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Icon app custom</li>
+          <li class="pf-yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Download APK langsung</li>
+          <li class="pf-yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Prioritas build</li>
+        </ul>
+        <button class="btn btn-p" onclick="toast('Hubungi owner untuk upgrade!')">Upgrade Sekarang</button>
+      </div>
+      <div class="price-card">
+        <div class="pt-tier">Owner</div><div class="pt-amt" style="font-size:22px;">Hubungi</div><div class="pt-per">Harga spesial</div>
+        <ul class="pt-feats">
+          <li class="pf-yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Semua fitur Premium</li>
+          <li class="pf-yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Manage user</li>
+          <li class="pf-yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Lihat semua APK user</li>
+        </ul>
+        <button class="btn btn-s" onclick="toast('Hubungi owner via Telegram!')">Hubungi Owner</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ABOUT ===================== -->
+<div class="page" id="page-about">
+  <div class="pc">
+    <div class="tbar"><div class="logo">Web2<span>APK</span></div></div>
+    <div style="padding:26px 20px 22px;border-bottom:1px solid var(--border);margin-bottom:18px;">
+      <div class="about-logo"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+      <div class="sec-title">Web2APK</div>
+      <div class="sec-sub" style="margin-top:5px;">Platform konversi website ke APK Android. Mudah, cepat, aman.</div>
+    </div>
+    <div style="padding:0 20px;margin-bottom:8px;font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;">Informasi</div>
+    <div class="info-rows">
+      <div class="info-row"><div class="info-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div><div class="info-txt"><h5>Versi</h5><p>v3.0.0 — 2025</p></div></div>
+      <div class="info-row"><div class="info-ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></div><div class="info-txt"><h5>Telegram Bot</h5><p>@web2apk_bot</p></div><a href="#" class="info-act">Buka →</a></div>
+      <div class="info-row"><div class="info-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div><div class="info-txt"><h5>Uptime</h5><p>99.9% — Online 24/7</p></div><span style="font-size:10px;color:var(--green);">● Live</span></div>
+    </div>
+    <div class="divider" style="margin:10px 20px;"></div>
+    <div style="text-align:center;padding:14px 20px 6px;font-size:11px;color:var(--muted);">Dibuat dengan ❤️ — © 2025 Web2APK</div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav" id="bnav">
+  <div class="ni on" id="ni-home" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</div>
+  <div class="ni" id="ni-convert" onclick="go('convert')"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Convert</div>
+  <div class="ni" id="ni-dashboard" onclick="go('dashboard')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</div>
+  <div class="ni" id="ni-pricing" onclick="go('pricing')"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Harga</div>
+  <div class="ni" id="ni-about" onclick="go('about')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Tentang</div>
+</nav>
+
+</div><!-- end .app -->
+
+<script>
+// ===== CONFIG =====
+const OWNER_KEY = 'own'; // Ganti sebelum deploy!
+
+// ===== DB =====
+const getDB  = () => { try { return JSON.parse(localStorage.getItem('w2a_db')||'{}'); } catch { return {}; } };
+const saveDB = d => localStorage.setItem('w2a_db', JSON.stringify(d));
+const getUsers  = () => { const d=getDB(); return d.users||{}; };
+const saveUsers = u => { const d=getDB(); d.users=u; saveDB(d); };
+const getAPKs   = () => { const d=getDB(); return d.apks||[]; };
+const saveAPKs  = a => { const d=getDB(); d.apks=a; saveDB(d); };
+
+// Init demo users
+(()=>{
+  const u=getUsers();
+  if(!u['demo'])    u['demo']    = {name:'Demo User',   password:'demo123', role:'free',    converts:3};
+  if(!u['premium']) u['premium'] = {name:'Premium User',password:'prem123', role:'premium', converts:15};
+  saveUsers(u);
+})();
+
+// ===== SESSION =====
+let U = null;
+const setU = u => { U=u; localStorage.setItem('w2a_sess',JSON.stringify(u)); };
+const loadU = () => { try { const s=localStorage.getItem('w2a_sess'); if(s) U=JSON.parse(s); } catch{} };
+const clearU = () => { U=null; localStorage.removeItem('w2a_sess'); };
+
+// ===== AUTH =====
+function togglePw(id) {
+  const el=document.getElementById(id);
+  el.type = el.type==='password'?'text':'password';
+}
+
+function doLogin() {
+  const user = document.getElementById('l-user').value.trim().toLowerCase();
+  const pass = document.getElementById('l-pass').value;
+  if (!user||!pass) return toast('⚠️ Isi username dan password!');
+
+  // Owner check
+  if (user === 'owner' && pass === OWNER_KEY) {
+    setU({username:'owner', name:'Owner', role:'owner', converts:0});
+    return enterApp();
+  }
+
+  const users = getUsers();
+  const found = users[user];
+  if (!found) return toast('❌ Username tidak ditemukan!');
+  if (found.password !== pass) return toast('❌ Password salah!');
+
+  // Show role hint before entering
+  const hint = document.getElementById('login-hint');
+  const roleLabel = found.role === 'premium' ? '💎 Premium' : '👤 Free';
+  hint.textContent = `✅ Masuk sebagai ${roleLabel} — ${found.name}`;
+  hint.className = 'login-hint show ' + (found.role === 'premium' ? 'prem' : '');
+  hint.style.display = 'block';
+
+  setTimeout(() => {
+    setU({username:user, ...found});
+    enterApp();
+  }, 700);
+}
+
+function doRegister() {
+  const name = document.getElementById('r-name').value.trim();
+  const user = document.getElementById('r-user').value.trim().toLowerCase();
+  const pass = document.getElementById('r-pass').value;
+  if (!name||!user||!pass) return toast('⚠️ Semua field wajib diisi!');
+  if (pass.length < 6)     return toast('⚠️ Password minimal 6 karakter!');
+  if (user === 'owner')    return toast('❌ Username tidak boleh "owner"!');
+  const users = getUsers();
+  if (users[user]) return toast('❌ Username sudah dipakai!');
+  users[user] = {name, password:pass, role:'free', converts:0};
+  saveUsers(users);
+  toast('✅ Akun berhasil dibuat!');
+  document.getElementById('l-user').value = user;
+  showLogin();
+}
+
+function showReg() {
+  document.getElementById('login-form').style.display='none';
+  document.getElementById('reg-form').style.display='block';
+}
+function showLogin() {
+  document.getElementById('reg-form').style.display='none';
+  document.getElementById('login-form').style.display='block';
+}
+
+function enterApp() {
+  document.getElementById('page-login').classList.remove('active');
+  document.getElementById('bnav').classList.add('show');
+  updateBadges();
+  go('home');
+  toast('👋 Selamat datang, ' + U.name + '!');
+}
+
+function logout() {
+  clearU();
+  document.getElementById('bnav').classList.remove('show');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-login').classList.add('active');
+  document.getElementById('login-hint').className='login-hint';
+  toast('Berhasil keluar 👋');
+}
+
+// ===== NAV =====
+function go(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('page-'+name).classList.add('active');
+  const ni = document.getElementById('ni-'+name);
+  if(ni) ni.classList.add('on');
+  if(name==='dashboard') renderDash();
+  window.scrollTo(0,0);
+}
+
+function updateBadges() {
+  if(!U) return;
+  const cls = U.role==='owner'?'b-owner':U.role==='premium'?'b-prem':'b-free';
+  const lbl = U.role==='owner'?'👑 Owner':U.role==='premium'?'💎 Premium':'Free';
+  ['hbadge','cbadge','dbadge','pbadge'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.className='badge '+cls;el.textContent=lbl;}
+  });
+}
+
+// ===== DASHBOARD =====
+function renderDash() {
+  if(!U) return;
+  document.getElementById('dgreet').textContent='Selamat datang, '+U.name+' 👋';
+  // user card
+  const ini=(U.name||'U')[0].toUpperCase();
+  const ac=U.role==='owner'?'uavatar-owner':U.role==='premium'?'uavatar-prem':'uavatar-free';
+  const cc=U.role==='owner'?'ucard ucard-owner':U.role==='premium'?'ucard ucard-prem':'ucard ucard-free';
+  const bc=U.role==='owner'?'badge b-owner':U.role==='premium'?'badge b-prem':'badge b-free';
+  const bl=U.role==='owner'?'👑 OWNER':U.role==='premium'?'💎 PREMIUM':'FREE USER';
+  document.getElementById('ducard').innerHTML=`
+    <div class="${cc}">
+      <div class="uavatar ${ac}">${ini}</div>
+      <div class="uname">${U.name}</div>
+      <div class="uid">@${U.username}</div>
+      <span class="${bc}">${bl}</span>
+    </div>`;
+  // stats
+  const c=U.converts||0;
+  document.getElementById('dtn').textContent=c;
+  document.getElementById('dsn').textContent=Math.max(0,c-1);
+  document.getElementById('dfn').textContent=c>0?1:0;
+  document.getElementById('dqn').textContent=0;
+  // upgrade btn
+  document.getElementById('upg-wrap').style.display=U.role==='free'?'block':'none';
+  // owner panel
+  document.getElementById('own-panel').style.display=U.role==='owner'?'block':'none';
+  if(U.role==='owner') renderOwner();
+  // apk list
+  renderAPKList();
+}
+
+function renderAPKList() {
+  const apks = getAPKs().filter(a => U.role==='owner' || a.owner===U.username);
+  const el = document.getElementById('apk-list');
+  if(!apks.length) {
+    el.innerHTML='<div class="apk-dl-empty">Belum ada APK.<br>Mulai convert sekarang!</div>';
+    return;
+  }
+  el.innerHTML = apks.slice().reverse().map(a=>`
+    <div class="apk-dl-item">
+      <div class="apk-dl-icon"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+      <div class="apk-dl-info">
+        <div class="apk-dl-name">${a.name}</div>
+        <div class="apk-dl-meta">${a.url} · ${a.date}${U.role==='owner'?' · @'+a.owner:''}</div>
+      </div>
+      <button class="btn btn-dl btn-xs" onclick="downloadFile('${a.name}','${a.url}')">
+        <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" width="13" height="13"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        DL
+      </button>
+    </div>`).join('');
+}
+
+function downloadFile(name, url) {
+  // Generate dummy APK content (real impl: server returns actual file)
+  const content = `[APK] ${name}\nURL: ${url}\nGenerated by Web2APK\nDate: ${new Date().toLocaleString('id-ID')}`;
+  const blob = new Blob([content], {type:'application/vnd.android.package-archive'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('📥 Download dimulai: '+name);
+}
+
+// ===== OWNER PANEL =====
+function renderOwner() {
+  const users=getUsers();
+  const arr=Object.entries(users).filter(([k])=>k!=='owner');
+  const prem=arr.filter(([,u])=>u.role==='premium').length;
+  const tc=arr.reduce((a,[,u])=>a+(u.converts||0),0);
+  document.getElementById('otu').textContent=arr.length;
+  document.getElementById('opu').textContent=prem;
+  document.getElementById('otc').textContent=tc;
+  const el=document.getElementById('ulist');
+  if(!arr.length){el.innerHTML='<div style="font-size:12px;color:var(--muted);padding:10px 0;">Belum ada user.</div>';return;}
+  el.innerHTML=arr.map(([u,d])=>{
+    const ac=d.role==='premium'?'background:rgba(167,139,250,.25);color:var(--purple);':'background:var(--border);color:var(--muted);';
+    return `<div class="ulist-item">
+      <div class="ula" style="${ac}">${(d.name||'U')[0].toUpperCase()}</div>
+      <div class="uli"><div class="uli-n">${d.name}</div><div class="uli-m">@${u} · ${d.role} · ${d.converts||0}x</div></div>
+      <div class="uacts">
+        ${d.role==='free'
+          ?`<button class="uact uact-up" onclick="setRole('${u}','premium')">↑Prem</button>`
+          :`<button class="uact uact-dn" onclick="setRole('${u}','free')">↓Free</button>`}
+        <button class="uact uact-del" onclick="delUser('${u}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function addPremUser() {
+  const u=document.getElementById('nu').value.trim().toLowerCase();
+  const p=document.getElementById('np').value;
+  if(!u||!p) return toast('⚠️ Isi username dan password!');
+  if(p.length<6) return toast('⚠️ Password min 6 karakter!');
+  const users=getUsers();
+  if(users[u]) return toast('❌ Username sudah ada!');
+  users[u]={name:u, password:p, role:'premium', converts:0};
+  saveUsers(users);
+  document.getElementById('nu').value='';
+  document.getElementById('np').value='';
+  toast('✅ User premium @'+u+' ditambah!');
+  renderOwner();
+}
+function setRole(u,role) {
+  const users=getUsers(); if(!users[u]) return;
+  users[u].role=role; saveUsers(users);
+  toast('✅ @'+u+' → '+role); renderOwner();
+}
+function delUser(u) {
+  const users=getUsers(); delete users[u]; saveUsers(users);
+  toast('🗑️ @'+u+' dihapus'); renderOwner();
+}
+
+// ===== CONVERT =====
+let selPkg='free', lastAPKName='';
+function ns(n) {
+  if(n===2){const url=document.getElementById('curl').value.trim();if(!url||!url.startsWith('http'))return toast('❌ Masukkan URL yang valid!');}
+  if(n===3){
+    const url=document.getElementById('curl').value.trim();
+    document.getElementById('surl').textContent=url;
+    const nm=selPkg==='premium'?(document.getElementById('aname').value||'MyWebApp'):'MyWebApp';
+    document.getElementById('sname').textContent=nm;
+    document.getElementById('spkg-label').textContent=selPkg.toUpperCase();
+    lastAPKName=nm.replace(/\s+/g,'_')+'.apk';
+    document.getElementById('rfile').textContent=lastAPKName;
+    document.getElementById('b-idle').style.display='block';
+    document.getElementById('b-prog').style.display='none';
+  }
+  document.querySelectorAll('.cstep').forEach(s=>s.classList.remove('on'));
+  document.getElementById('cs'+n).classList.add('on');
+  for(let i=1;i<=4;i++){const d=document.getElementById('s'+i);d.classList.remove('on','done');if(i<n)d.classList.add('done');else if(i===n)d.classList.add('on');}
+  for(let i=1;i<=3;i++){const l=document.getElementById('sl'+i);if(l)l.classList.toggle('done',i<n);}
+  window.scrollTo(0,0);
+}
+function spkg(el,pkg) {
+  document.querySelectorAll('.pkg-opt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel'); selPkg=pkg;
+  document.getElementById('prem-fields').classList.toggle('locked',pkg!=='premium');
+  if(pkg==='premium'&&U?.role==='free') toast('💎 Hubungi owner untuk upgrade!');
+}
+function startBuild() {
+  document.getElementById('b-idle').style.display='none';
+  document.getElementById('b-prog').style.display='block';
+  const S=[{i:1,l:'Validasi URL...',p:20},{i:2,l:'Setup environment',p:40},{i:3,l:'Generate project',p:60},{i:4,l:'Compile APK',p:85},{i:5,l:'Finalisasi',p:100}];
+  let idx=0;
+  function run(){
+    if(idx>0){document.getElementById('pd'+S[idx-1].i).className='pdot done';document.getElementById('pt'+S[idx-1].i).className='ptxt done';}
+    if(idx>=S.length){document.getElementById('plabel').textContent='Selesai!';setTimeout(()=>{saveAPKResult();ns(4);},500);return;}
+    const s=S[idx];
+    document.getElementById('pd'+s.i).className='pdot active';document.getElementById('pt'+s.i).className='ptxt active';
+    document.getElementById('plabel').textContent=s.l;document.getElementById('ppct').textContent=s.p+'%';document.getElementById('pbar').style.width=s.p+'%';
+    idx++;setTimeout(run,850+Math.random()*350);
+  }
+  run();
+}
+function saveAPKResult() {
+  if(!U||U.role==='owner') return;
+  const url=document.getElementById('curl').value.trim();
+  const apks=getAPKs();
+  apks.push({name:lastAPKName, url, owner:U.username, date:new Date().toLocaleDateString('id-ID')});
+  saveAPKs(apks);
+  const users=getUsers();
+  if(users[U.username]){users[U.username].converts=(users[U.username].converts||0)+1;saveUsers(users);U.converts=users[U.username].converts;setU(U);}
+}
+function downloadAPK() {
+  const url=document.getElementById('curl').value.trim();
+  downloadFile(lastAPKName, url);
+}
+function resetConv() {
+  document.getElementById('curl').value='';
+  document.getElementById('aname').value='';
+  document.getElementById('aicon').value='';
+  document.querySelectorAll('.pkg-opt').forEach((o,i)=>o.classList.toggle('sel',i===0));
+  selPkg='free';
+  document.getElementById('prem-fields').classList.add('locked');
+  ns(1);
+}
+function quickConvert() {
+  const url=document.getElementById('qurl').value.trim();
+  if(!url) return toast('⚠️ Masukkan URL!');
+  if(!url.startsWith('http')) return toast('❌ URL harus dimulai https://');
+  document.getElementById('curl').value=url;
+  go('convert'); ns(2);
+}
+
+// ===== TOAST =====
+function toast(msg) {
+  const t=document.getElementById('toast');
+  document.getElementById('tmsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ===== INIT =====
+loadU();
+if(U){
+  document.getElementById('bnav').classList.add('show');
+  document.getElementById('page-login').classList.remove('active');
+  updateBadges();
+  go('home');
+}
+</script>
+</body>
+</html>
